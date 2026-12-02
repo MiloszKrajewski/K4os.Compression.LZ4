@@ -42,8 +42,9 @@ public static class LZ4Codec
 		byte* target, int targetLength,
 		LZ4Level level = LZ4Level.L00_FAST)
 	{
-		if (sourceLength <= 0)
-			return 0;
+		// An empty source is not skipped: like liblz4, it encodes to a block made of a single zero token.
+		if (sourceLength < 0)
+			return -1;
 
 		var encoded = level < LZ4Level.L03_HC
 			? LLxx.LZ4_compress_fast(source, target, sourceLength, targetLength, 1)
@@ -61,9 +62,6 @@ public static class LZ4Codec
 		LZ4Level level = LZ4Level.L00_FAST)
 	{
 		var sourceLength = source.Length;
-		if (sourceLength <= 0)
-			return 0;
-
 		var targetLength = target.Length;
 		fixed (byte* sourceP = source)
 		fixed (byte* targetP = target)
@@ -111,7 +109,7 @@ public static class LZ4Codec
 		var decoded = LLxx.LZ4_decompress_safe(
 			source, target, sourceLength, targetLength);
 			
-		return decoded <= 0 ? -1 : decoded;
+		return decoded < 0 ? -1 : decoded;
 	}
 	
 	/// <summary>Decompresses data from given buffer, stopping at <paramref name="targetLength"/>.</summary>
@@ -130,7 +128,7 @@ public static class LZ4Codec
 		var decoded = LLxx.LZ4_decompress_safe_partial(
 			source, target, sourceLength, targetLength);
 			
-		return decoded <= 0 ? -1 : decoded;
+		return decoded < 0 ? -1 : decoded;
 	}
 
 	/// <summary>Decompresses data from given buffer.</summary>
@@ -153,7 +151,7 @@ public static class LZ4Codec
 			source, target, sourceLength, targetLength,
 			dictionary, dictionaryLength);
 
-		return decoded <= 0 ? -1 : decoded;
+		return decoded < 0 ? -1 : decoded;
 	}
 
 	/// <summary>Decompresses data from given buffer, stopping at <paramref name="target"/> buffer length.</summary>
