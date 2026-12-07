@@ -3,13 +3,13 @@ using K4os.Compression.LZ4.Encoders;
 using K4os.Compression.LZ4.Engine;
 using K4os.Compression.LZ4.Internal;
 using TestHelpers;
-using Xunit;
 using Xunit.Abstractions;
 
 // ReSharper disable InlineOutVariableDeclaration
 
 namespace K4os.Compression.LZ4.Tests
 {
+	[Collection("Enforce32")] // LZ4Codec.Enforce32 is global, tests toggling it cannot run in parallel
 	public unsafe class LZ4EncoderTests
 	{
 		private readonly ITestOutputHelper _output;

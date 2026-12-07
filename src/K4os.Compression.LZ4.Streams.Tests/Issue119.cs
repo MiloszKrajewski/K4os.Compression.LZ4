@@ -147,23 +147,18 @@ public class Issue119
 	}
 
 	[Fact]
-	public void InteractiveReadingStillReturnsZeroAtEveryFrameEnd()
+	public void InteractiveReadingReturnsZeroOnlyAtEndOfStream()
 	{
-		// interactive mode reports end of each frame consistently, which allows
-		// reading frames from a live stream (pipe/socket) one by one
 		var lengths = new[] { 81_920, 30_000 };
 		var (encoded, _) = Concatenate(lengths);
 		using var reader = LZ4Frame.Decode(new MemoryStream(encoded));
 		var buffer = new byte[81_920];
 
-		foreach (var length in lengths)
-		{
-			var total = 0;
-			int read;
-			while ((read = reader.ReadManyBytes(buffer.AsSpan(), true)) > 0) total += read;
-			Assert.Equal(length, total);
-		}
+		var total = 0;
+		int read;
+		while ((read = reader.ReadManyBytes(buffer.AsSpan(), true)) > 0) total += read;
 
+		Assert.Equal(lengths.Sum(), total);
 		Assert.Equal(0, reader.ReadManyBytes(buffer.AsSpan(), true));
 	}
 

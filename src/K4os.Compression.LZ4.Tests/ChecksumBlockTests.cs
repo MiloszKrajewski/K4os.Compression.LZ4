@@ -8,6 +8,7 @@ using Xunit;
 
 namespace K4os.Compression.LZ4.Tests
 {
+	[Collection("Enforce32")] // LZ4Codec.Enforce32 is global, tests toggling it cannot run in parallel
 	public class ChecksumBlockTests
 	{
 		// Fast32

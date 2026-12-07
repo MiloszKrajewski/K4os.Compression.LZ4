@@ -1,3 +1,8 @@
+## 1.3.9 (2026/12/06)
+* FIXED #119: LZ4Stream.Decode returns 0 mid-stream when a read ends exactly at a frame boundary (thanks: CurtHagenlocher)
+* FIXED #118: LZ4Codec.Decode accepts reserved match offset 0 (thanks: CurtHagenlocher)
+* ADDED: .NET 11 as target
+
 ## 1.3.8 (2023/03/17)
 * FIXED #96: fixed issue returning wrong compressed length when compressing into Span<byte> 
 

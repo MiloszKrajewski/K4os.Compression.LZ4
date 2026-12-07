@@ -125,7 +125,8 @@ public class FrameRountripTests
 		await PumpDataInParallel(
 			random, bytes,
 			() => new PipeLZ4FrameWriter(pipe.Writer, true, d => d.CreateEncoder(), descriptor),
-			() => new PipeLZ4FrameReader(pipe.Reader, true, d => d.CreateDecoder()));
+			() => new PipeLZ4FrameReader(pipe.Reader, true, d => d.CreateDecoder()),
+			() => pipe.Writer.Complete());
 	}
 	
 	[Theory]
@@ -147,7 +148,8 @@ public class FrameRountripTests
 		await PumpDataInParallel(
 			random, bytes,
 			() => new PipeLZ4FrameWriter(pipe.Writer, true, d => d.CreateEncoder(), descriptor),
-			() => new PipeLZ4FrameReader(pipe.Reader, true, d => d.CreateDecoder()));
+			() => new PipeLZ4FrameReader(pipe.Reader, true, d => d.CreateDecoder()),
+			() => pipe.Writer.Complete());
 	}
 	
 	[Theory]
@@ -166,7 +168,8 @@ public class FrameRountripTests
 		await PumpDataInParallel(
 			random, bytes,
 			() => new PipeLZ4FrameWriter(pipe.Writer, true, d => d.CreateEncoder(), descriptor),
-			() => new PipeLZ4FrameReader(pipe.Reader, true, d => d.CreateDecoder()));
+			() => new PipeLZ4FrameReader(pipe.Reader, true, d => d.CreateDecoder()),
+			() => pipe.Writer.Complete());
 	}
 
 	private static async Task PumpData(
@@ -196,7 +199,8 @@ public class FrameRountripTests
 		Random random,
 		byte[] sourceBuffer,
 		Func<ILZ4FrameWriter> encoderFactory,
-		Func<ILZ4FrameReader> decoderFactory)
+		Func<ILZ4FrameReader> decoderFactory,
+		Action? endOfInput = null)
 	{
 		var targetBuffer = new byte[sourceBuffer.Length];
 		
@@ -204,7 +208,12 @@ public class FrameRountripTests
 		var decoder = decoderFactory();
 		var source = Tools.Adler32(sourceBuffer);
 		
-		var writerTask = JitterWrite(encoder, random, sourceBuffer);
+		var writerTask = Task.Run(async () =>
+		{
+			await JitterWrite(encoder, random, sourceBuffer);
+			// reader returns 0 only at the end of stream, so the stream has to end
+			endOfInput?.Invoke();
+		});
 		var readerTask = JitterRead(decoder, random, targetBuffer);
 		
 		await Task.WhenAll(readerTask, writerTask);
