@@ -1,3 +1,7 @@
+## 1.3.10 (2026/12/10)
+* ADDED: .NET Standard 2.0, .NET Standard 2.1 and .NET 6 as targets (restored, they were dropped with .NET 10 update)
+* ADDED: src/DependencyChecks, build-only project verifying transitive dependencies on every target (see its csproj)
+
 ## 1.3.9 (2026/12/06)
 * FIXED #119: LZ4Stream.Decode returns 0 mid-stream when a read ends exactly at a frame boundary (thanks: CurtHagenlocher)
 * FIXED #118: LZ4Codec.Decode accepts reserved match offset 0 (thanks: CurtHagenlocher)

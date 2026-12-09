@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  Console app (not part of the solution, not run by tests).
+  It consumes the public libraries from a variety of target frameworks so that every
+  asset flavour (net462, netstandard2.0, netstandard2.1, net6.0+) is exercised and
+  any transitive dependency problem (NU1605 downgrades, NU1608, NU1701, "doesn't support", ...)
+  surfaces as a build error. Then it round-trips Lorem Ipsum through block, stream and
+  pipe APIs, so missing/mismatched assemblies show up at run time too.
+  Build: dotnet build src/DependencyChecks     Run everything: src/DependencyChecks/run.ps1
+  Consumer TFMs are picked so each library asset is selected:
+    net461 -> netstandard2.0, net462 -> net462, netcoreapp2.1 -> netstandard2.0,
+    netcoreapp3.1 -> netstandard2.1, net6.0/net8.0/net10.0/net11.0 -> exact.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net461;net462;netcoreapp2.1;netcoreapp3.1;net6.0;net8.0;net10.0;net11.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1605;NU1608;NU1701</WarningsAsErrors>
+    <NuGetAudit>false</NuGetAudit> <!-- would only flag the ancient consumer platforms (netcoreapp2.1), not our deps -->
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <NoWarn>$(NoWarn);NETSDK1138</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\K4os.Compression.LZ4\K4os.Compression.LZ4.csproj"/>
+    <ProjectReference Include="..\K4os.Compression.LZ4.Streams\K4os.Compression.LZ4.Streams.csproj"/>
+  </ItemGroup>
+</Project>
