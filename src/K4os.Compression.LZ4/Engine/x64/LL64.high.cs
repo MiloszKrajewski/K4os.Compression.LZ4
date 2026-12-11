@@ -834,7 +834,8 @@ internal unsafe partial class LL64
 
 		/* Main Loop */
 		Assert(ip - anchor < LZ4_MAX_INPUT_SIZE);
-		while (ip <= mflimit)
+		/* An empty source may be a null pointer, so iend - MFLIMIT would wrap: compare lengths instead. */
+		while (iend - ip >= MFLIMIT)
 		{
 			int llen = (int) (ip - anchor);
 			int best_mlen, best_off;
