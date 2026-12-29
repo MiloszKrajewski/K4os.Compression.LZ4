@@ -230,6 +230,11 @@ internal unsafe partial class LL64
 					variable_length_error error = variable_length_error.ok;
 					length += LZ4_readVLE(&ip, iend - RUN_MASK, endOnInput, endOnInput, &error);
 					if (error == variable_length_error.initial_error) { goto _output_error; }
+					/* Input ends inside the literal length: the length is incomplete, so the
+					* remaining bytes must not be copied as literals.
+					*/
+					if ((error == variable_length_error.loop_error) && (ip[-1] == 255))
+						{ goto _output_error; }
 
 					if ((safeDecode) && ((op) + length < (op)))
 					{
@@ -259,15 +264,17 @@ internal unsafe partial class LL64
 						* restriction, which is not valid since the output buffer is allowed to be undersized.
 						*/
 						Assert(endOnInput);
-						/* If we're in this block because of the input parsing condition, then we must be on the
-						* last sequence (or invalid), so we must check that we exactly consume the input.
+						/* Finishing in the middle of a literals segment,
+						* due to lack of input.
 						*/
-						if ((ip + length > iend - (2 + 1 + LASTLITERALS))
-							&& (ip + length != iend)) { goto _output_error; }
+						if (ip + length > iend)
+						{
+							length = (size_t) (iend - ip);
+							cpy = op + length;
+						}
 
-						Assert(ip + length <= iend);
-						/* We are finishing in the middle of a literals segment.
-						* Break after the copy.
+						/* Finishing in the middle of a literals segment,
+						* due to lack of output space.
 						*/
 						if (cpy > oend)
 						{
@@ -301,7 +308,7 @@ internal unsafe partial class LL64
 					* it is EOF if we've either filled the output buffer or hit
 					* the input parsing restriction.
 					*/
-					if (!partialDecoding || (cpy == oend) || (ip == iend))
+					if (!partialDecoding || (cpy == oend) || (ip >= (iend - 2)))
 					{
 						break;
 					}
