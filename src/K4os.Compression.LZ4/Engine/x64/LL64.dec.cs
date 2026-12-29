@@ -230,6 +230,11 @@ internal unsafe partial class LL64
 					variable_length_error error = variable_length_error.ok;
 					length += LZ4_readVLE(&ip, iend - RUN_MASK, endOnInput, endOnInput, &error);
 					if (error == variable_length_error.initial_error) { goto _output_error; }
+					/* Input ends inside the literal length: the length is incomplete, so the
+					* remaining bytes must not be copied as literals.
+					*/
+					if ((error == variable_length_error.loop_error) && (ip[-1] == 255))
+						{ goto _output_error; }
 
 					if ((safeDecode) && ((op) + length < (op)))
 					{

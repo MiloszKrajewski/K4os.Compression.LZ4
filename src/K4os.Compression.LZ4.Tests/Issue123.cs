@@ -45,5 +45,22 @@ namespace K4os.Compression.LZ4.Tests
 			Assert.Equal(targetLength, decodedLength);
 			Assert.Equal(source.AsSpan(0, targetLength).ToArray(), decoded);
 		}
+
+		// An input that ends inside a literal length must be rejected: the length is
+		// incomplete, and the remaining bytes are not literals. Without this check the
+		// clamp below would copy them and report a successful decode.
+		[Theory]
+		[InlineData(24, 1000)]
+		[InlineData(5, 1000)]
+		[InlineData(24, 15)]
+		[InlineData(64, 4096)]
+		public void RejectsInputEndingInsideLiteralLength(int inputLength, int targetLength)
+		{
+			var source = new byte[inputLength];
+			source.AsSpan().Fill(0xFF);
+			var decoded = new byte[targetLength];
+
+			Assert.True(LZ4Codec.PartialDecode(source.AsSpan(), decoded.AsSpan()) < 0);
+		}
 	}
 }
